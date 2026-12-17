@@ -193,7 +193,7 @@ td.sig { color: var(--accent); font-weight: 700; }
           </div>
           <div><label class="lbl" for="scen">תרחיש תנועה</label><select id="scen"></select><p class="note" id="scenDesc"></p></div>
           <div>
-            <label class="lbl" for="seed">מספר תנועה (כל מספר יוצר תנועה אחרת. אותו מספר = אותה תנועה בדיוק)</label>
+            <label class="lbl" for="seed"><bdi>SEED</bdi> תנועה (כל מספר <bdi>SEED</bdi> יוצר תנועה אחרת. אותו מספר = אותה תנועה בדיוק), מספר בין <bdi>1</bdi> ל־<bdi>999</bdi></label>
             <div class="seedrow"><input id="seed" type="number" min="1" max="999" value="11" inputmode="numeric"><button id="seedRand" type="button">מספר אקראי</button></div>
           </div>
           <fieldset>
@@ -232,7 +232,7 @@ td.sig { color: var(--accent); font-weight: 700; }
             </table>
           </div>
           <div class="btns"><button id="bExport" type="button">ייצוא הסיבובים (JSON)</button><button id="bClear" type="button">נקה</button></div>
-          <p class="note">הכוכבים לפי דירוג מול האלגוריתמים בתנועה זהה: כוכב על עקיפת הנמוך מביניהם, שני כוכבים על עקיפת השני מלמעלה, שלושה על ניצחון על כולם.</p>
+          <p class="note">הכוכבים לפי דירוג מול האלגוריתמים בתנועה זהה: כוכב על עקיפת הנמוך מביניהם, שני כוכבים על מקום שני, שלושה על ניצחון על כולם.</p>
         </section>
       </aside>
     </div>
@@ -366,8 +366,8 @@ td.sig { color: var(--accent); font-weight: 700; }
       rate: function (l) { return l.axis === 0 ? 0.26 : 0.13; }
     },
     event: {
-      name: 'סיום משחק: גל מהמזרח',
-      desc: 'בין שנייה 25 לשנייה 75 מגיע גל חזק של מכוניות מהמזרח.',
+      name: 'גל מהמזרח',
+      desc: 'בין שנייה 25 לשנייה 75 מגיע גל של מכוניות מהמזרח.',
       max: 0.45,
       rate: function (l, t) { return (l.axis === 1 && l.dir === -1 && t >= 25 && t < 75) ? 0.42 : 0.12; }
     }
