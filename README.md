@@ -5,6 +5,8 @@
 פרויקט תוכנה במסגרת הקורס "נושאים ביישומים של מדעי המחשב" (232.1.4741).
 **צוות:** נטלי ברמלי וזיו
 
+**🎮 לשחק עכשיו בדפדפן:** https://ziv-codes.github.io/traffic-shift-v2/
+
 ![הדגמה: Max-pressure שולט ברשת של 2×2 צמתים](docs/demo.gif)
 
 *בהדגמה: האלגוריתם Max-pressure שולט ברשת 2×2 בתרחיש של שעת שיא. המספרים ליד כל צומת הם אורך התור בכל ציר, והמעגל סביב הצומת הוא ספירה לאחור עד שאפשר להחליף. סרטון: [docs/demo.mp4](docs/demo.mp4).*
@@ -205,7 +207,9 @@ Max-pressure: pressure(axis) = Σ (cars approaching − cars on the next link)
 
 ### הרצה
 
-**הדרך הקלה:** לפתוח את [`dist/traffic-shift.html`](dist/traffic-shift.html) בדפדפן. זה קובץ אחד, בלי התקנה ובלי שרת.
+**הכי קל:** לשחק ישירות בדפדפן בכתובת https://ziv-codes.github.io/traffic-shift-v2/
+
+**בלי אינטרנט:** לפתוח את [`dist/traffic-shift.html`](dist/traffic-shift.html) בדפדפן. זה קובץ אחד, בלי התקנה ובלי שרת.
 
 **מקוד המקור:**
 

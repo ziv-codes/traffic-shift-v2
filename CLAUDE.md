@@ -50,7 +50,7 @@ Mean over the 12 level × scenario cells, cars/min: **Max-pressure 44.3**, Actua
 | D | **User study**: 15–20 people play 5–10 traffic numbers, export JSON, run `analyze-human.js` | 1–2 days (mostly recruiting) | Needed in practice — the main open question is unanswered without it |
 | E | Simulator validation: saturation flow, sensitivity to parameters | 0.5 day | Cheap, recommended |
 | G | Model extensions (turns, multi-lane, green wave) | 2–4 days | Not recommended, high risk |
-| H | Polish: GitHub Pages link for the game, CI for tests, PDF report, Ziv's surname, verify citations (screenshots were re-shot without EA; the GIF/MP4 show only Max-pressure on the map and were kept) | 0.5–1 day | Recommended |
+| H | Polish: CI for tests, PDF report, Ziv's surname, verify citations (screenshots were re-shot without EA; the GIF/MP4 show only Max-pressure on the map and were kept) | 0.5–1 day | Recommended |
 
 Still to agree with Ziv: who recruits players and by when, and who writes which report section.
 
@@ -77,5 +77,7 @@ If you change a controller or the simulator, re-run `npm run bench`, `npm run bu
 - Stars rank the player among the algorithms on identical traffic, so adding a controller to `ORDER` changes them.
 
 ## Working with git
+
+The game is live on GitHub Pages at https://ziv-codes.github.io/traffic-shift-v2/ (built from `main`, root; every push to `main` updates it).
 
 Remote `origin` is `https://github.com/ziv-codes/traffic-shift-v2` (Ziv's copy, created 2026-12-18, version without EA and ambulance). The earlier repo `https://github.com/NatalieBramly98/traffic-shift` still holds the version with EA and ambulance. Keep commits under GitHub no-reply identities, and never put e-mail addresses, ID numbers or credentials in the repo.
