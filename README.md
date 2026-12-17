@@ -210,8 +210,8 @@ Max-pressure: pressure(axis) = Σ (cars approaching − cars on the next link)
 **מקוד המקור:**
 
 ```bash
-git clone https://github.com/NatalieBramly98/traffic-shift.git
-cd traffic-shift
+git clone https://github.com/ziv-codes/traffic-shift-v2.git
+cd traffic-shift-v2
 python3 -m http.server 8080      # או: npm run serve
 # ואז לפתוח http://localhost:8080
 ```

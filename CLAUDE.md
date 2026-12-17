@@ -16,7 +16,7 @@ Team: Natalie Bramly and Ziv (Ziv's surname is still missing from the README tea
 
 - **Simulator** (`src/sim/core.js`): deterministic discrete-time microsimulation (dt 0.1 s, step counter, no float time), 1-D lane tracks, car following `v = sqrt(2·b·(gap−s0))`, yellow 3 s, all-red 1.5 s, minimum green 8 s, box-blocking avoidance, Poisson arrivals from per-lane seeds, virtual entry queue counted in waits. Levels 1x1, 1x2, 2x2, 2x3. Scenarios: normal, rush, event.
 - **Controllers** (`src/sim/controllers.js`, `ORDER = fixed, webster, actuated, maxpressure`): four classical ones.
-- **Removed on 2026-12-18 (team decision):** the evolutionary controller (EA) and the ambulance / emergency scenario. They are not part of the project now; their last version is in git history (commit `ac2519c` on `main`).
+- **Removed on 2026-12-18 (team decision):** the evolutionary controller (EA) and the ambulance / emergency scenario. They are not part of the project now; their last version is in git history (commit `ac2519c`).
 - **Game UI** (`index.html`, `styles.css`, `src/ui/*`): Hebrew RTL, tabs play / benchmark / about, light and dark, mobile. Human rounds are logged (every click with queue state) in `localStorage` key `traffic-shift-rounds-v1` and exportable as JSON. URL params: `?demo=round` (scripted player, **not a human**), `?tab=`, `?level=`, `?scen=`, `?seed=`, `?ctrl=`, `?warm=`.
 - **Experiments** (`experiments/`): `tune.js` (grid-tunes fixed/actuated/maxpressure on seeds 101–110), `benchmark.js` (30 seeds × 4 levels × 3 scenarios × 4 controllers = 1,440 runs → `results/`), `analyze-human.js` (Wilcoxon of exported human rounds vs algorithms).
 - **Tests:** 16 pass (`npm test`, which runs `node --test tests/*.test.js`; do **not** use `node --test tests/` — it fails on Node 26).
@@ -34,7 +34,7 @@ Mean over the 12 level × scenario cells, cars/min: **Max-pressure 44.3**, Actua
 3. **Fair baselines:** fixed/actuated/maxpressure are tuned on seeds 101–110, disjoint from the benchmark seeds 1–30, so they are not strawmen. Webster is a formula and has nothing to tune.
 4. **No EA and no ambulance (2026-12-18).** An evolutionary controller and an ambulance scenario were built and then removed by the team; the project compares the player with the four classical controllers only. Do not bring them back unless asked.
 5. **UI wording:** the Hebrew word "זרע" for *seed* confused users; the UI says **"מספר תנועה"** instead (the README defines "זרע (seed)" once).
-6. **Repo is public** (made public on 2026-12-16 so the lecturer can open it), committed under the GitHub no-reply identity.
+6. **Repo:** the project moved to `ziv-codes/traffic-shift-v2` on 2026-12-18 (see "Working with git"). The repo should be public so the lecturer can open it.
 
 ## Honest limits — keep these in the report, do not overclaim
 
@@ -50,7 +50,7 @@ Mean over the 12 level × scenario cells, cars/min: **Max-pressure 44.3**, Actua
 | D | **User study**: 15–20 people play 5–10 traffic numbers, export JSON, run `analyze-human.js` | 1–2 days (mostly recruiting) | Needed in practice — the main open question is unanswered without it |
 | E | Simulator validation: saturation flow, sensitivity to parameters | 0.5 day | Cheap, recommended |
 | G | Model extensions (turns, multi-lane, green wave) | 2–4 days | Not recommended, high risk |
-| H | Polish: GitHub Pages link for the game, CI for tests, PDF report, Ziv's surname, verify citations, re-shoot screenshots/GIF without EA and ambulance | 0.5–1 day | Recommended |
+| H | Polish: GitHub Pages link for the game, CI for tests, PDF report, Ziv's surname, verify citations (screenshots were re-shot without EA; the GIF/MP4 show only Max-pressure on the map and were kept) | 0.5–1 day | Recommended |
 
 Still to agree with Ziv: who recruits players and by when, and who writes which report section.
 
@@ -78,4 +78,4 @@ If you change a controller or the simulator, re-run `npm run bench`, `npm run bu
 
 ## Working with git
 
-Remote `origin` is `https://github.com/NatalieBramly98/traffic-shift` (public; Ziv was added as a collaborator). Since it is public, never put e-mail addresses, ID numbers or credentials in the repo.
+Remote `origin` is `https://github.com/ziv-codes/traffic-shift-v2` (Ziv's copy, created 2026-12-18, version without EA and ambulance). The earlier repo `https://github.com/NatalieBramly98/traffic-shift` still holds the version with EA and ambulance. Keep commits under GitHub no-reply identities, and never put e-mail addresses, ID numbers or credentials in the repo.
