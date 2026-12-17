@@ -43,8 +43,7 @@
         fixed: d ? '#9BB0C2' : '#6B7F94',
         webster: d ? '#E8B24A' : '#B77D0E',
         actuated: d ? '#B79BEF' : '#7B4BC0',
-        maxpressure: d ? '#7FB0E0' : '#2F5E8C',
-        ea: d ? '#F08AC0' : '#B0307A'
+        maxpressure: d ? '#7FB0E0' : '#2F5E8C'
       };
     }
     const roundKey = function () { return [cfg.level, cfg.scen, cfg.seed, cfg.dur].join('|'); };
@@ -122,27 +121,17 @@
         });
       });
       // cars
-      const flash = Math.floor(sim.t * 4) % 2 === 0;
       net.lanes.forEach(function (lane) {
         lane.cars.forEach(function (car) {
           const p = lanePos(lane, car.s - car.len / 2);
-          const L = car.amb ? 7.6 : 6.4, W = car.amb ? 3.8 : 3.4;
+          const L = 6.4, W = 3.4;
           const bw = p.horiz ? L : W, bh = p.horiz ? W : L;
           ctx.fillStyle = 'rgba(0,0,0,.30)'; rr(p.x - bw / 2 + 0.7, p.y - bh / 2 + 0.7, bw, bh, 1); ctx.fill();
-          if (car.amb) {
-            ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#C94B38'; ctx.lineWidth = 0.5;
-            rr(p.x - bw / 2, p.y - bh / 2, bw, bh, 1); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#C94B38';
-            ctx.fillRect(p.x - 0.5, p.y - 1.4, 1, 2.8); ctx.fillRect(p.x - 1.4, p.y - 0.5, 2.8, 1);
-            ctx.strokeStyle = flash ? 'rgba(201,75,56,.9)' : 'rgba(47,94,140,.9)'; ctx.lineWidth = 0.9;
-            ctx.beginPath(); ctx.arc(p.x, p.y, 7 + (flash ? 1.5 : 0), 0, 6.2832); ctx.stroke();
-          } else {
-            ctx.fillStyle = car.v < 0.5 ? '#FFB224' : '#5AA9FF'; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 0.25;
-            rr(p.x - bw / 2, p.y - bh / 2, bw, bh, 1); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = 'rgba(255,255,255,.28)';
-            if (p.horiz) rr(p.x - 1.3, p.y - 1.1, 2.6, 2.2, 0.6); else rr(p.x - 1.1, p.y - 1.3, 2.2, 2.6, 0.6);
-            ctx.fill();
-          }
+          ctx.fillStyle = car.v < 0.5 ? '#FFB224' : '#5AA9FF'; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 0.25;
+          rr(p.x - bw / 2, p.y - bh / 2, bw, bh, 1); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,.28)';
+          if (p.horiz) rr(p.x - 1.3, p.y - 1.1, 2.6, 2.2, 0.6); else rr(p.x - 1.1, p.y - 1.3, 2.2, 2.6, 0.6);
+          ctx.fill();
         });
         if (lane.pend.length) {
           const p0 = lanePos(lane, 0), inw = lane.dir === 1 ? 1 : -1;
@@ -192,23 +181,15 @@
     function hud() {
       if (!sim) return;
       $('sTime').textContent = started ? fmt(cfg.dur - sim.t) : fmt(cfg.dur);
-      const amb = cfg.scen === 'emergency';
-      $('statAmb').hidden = !amb;
       if (!started) {
-        $('sCars').textContent = '0'; $('sThr').textContent = '—'; $('sWait').textContent = '—'; $('sQ').textContent = '0'; $('sAmb').textContent = '—';
-        $('ambBanner').hidden = true; return;
+        $('sCars').textContent = '0'; $('sThr').textContent = '—'; $('sWait').textContent = '—'; $('sQ').textContent = '0';
+        return;
       }
       $('sCars').textContent = sim.exited;
       const r = finished ? sim.exited / (sim.t / 60) : sim.rolling();
       $('sThr').textContent = r == null ? '—' : r.toFixed(1);
       $('sWait').textContent = sim.exited ? (sim.totalWait / sim.exited).toFixed(1) + ' שנ׳' : '—';
       $('sQ').textContent = sim.queued();
-      if (amb) {
-        const a = sim.amb, done = !!a && a.delay != null;
-        const delay = !a ? 0 : (done ? a.delay : Math.max(0, sim.t - a.tin - a.freeFlow));
-        $('sAmb').textContent = a ? delay.toFixed(0) + ' שנ׳' + (done ? '' : '…') : 'טרם הגיע';
-        $('ambBanner').hidden = !(a && !done && running);
-      } else { $('ambBanner').hidden = true; }
     }
 
     // ---------- overlay / buttons ----------
@@ -270,7 +251,7 @@
         const round = {
           when: new Date().toISOString(), who: 'human', level: cfg.level, scen: cfg.scen, seed: cfg.seed, duration: cfg.dur,
           thr: +r.thr.toFixed(2), wait: +r.wait.toFixed(2), exited: r.exited, switches: r.switches,
-          ambDelay: r.ambDelay === null ? null : +r.ambDelay.toFixed(1), log: sim.log.slice(0, 400)
+          log: sim.log.slice(0, 400)
         };
         hist.push(round); saveHist();
         const k = roundKey();
@@ -312,7 +293,7 @@
         const better = ORDER.filter(function (k) { return A[k].thr > best.thr; }).sort(function (a, b) { return A[a].thr - A[b].thr; });
         const stars = runner.stars(best.thr, A);
         $('starsRow').innerHTML = starsHtml(stars);
-        if (!better.length) v.textContent = 'ניצחתם את כל חמשת האלגוריתמים בתנועה הזו.';
+        if (!better.length) v.textContent = 'ניצחתם את כל ארבעת האלגוריתמים בתנועה הזו.';
         else {
           const next = better[0];
           v.innerHTML = 'מקום ' + (better.length + 1) + ' מתוך ' + (ORDER.length + 1) + '. כדי לעקוף את <bdi>' + controllers.INFO[next].name + '</bdi> חסרות ' + (A[next].thr - best.thr).toFixed(1) + ' מכוניות בדקה.';
@@ -324,14 +305,6 @@
       if (mc) series.push({ label: 'אתם', color: pal.human, values: mc, width: 2.6 });
       charts.lineChart($('cumChart'), series, { xLabel: 'שניות' });
       $('legend').innerHTML = series.map(function (s) { return '<span><i style="background:' + s.color + '"></i>' + (s.label === 'אתם' ? 'אתם (הסיבוב הטוב)' : s.label) + '</span>'; }).join('');
-      // ambulance
-      const al = $('ambLine');
-      if (cfg.scen === 'emergency') {
-        al.hidden = false;
-        const chips = ORDER.map(function (k) { return '<span class="chip"><bdi>' + controllers.INFO[k].name + '</bdi> ' + A[k].ambDelay.toFixed(0) + '</span>'; });
-        if (best && best.ambDelay != null) chips.push('<span class="chip me">אתם ' + best.ambDelay.toFixed(0) + '</span>');
-        al.innerHTML = '<b>עיכוב האמבולנס בשניות</b> (פחות = טוב יותר)<br>' + chips.join(' ');
-      } else al.hidden = true;
       renderHistory();
     }
     function redrawResults() { renderResults(null); }

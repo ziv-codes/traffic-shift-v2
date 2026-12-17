@@ -31,8 +31,8 @@
     const n = m ? parseInt(m[1], 16) : 0xffffff;
     const dark = ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 < 110;
     return dark
-      ? { fixed: '#9BB0C2', webster: '#E8B24A', actuated: '#B79BEF', maxpressure: '#7FB0E0', ea: '#F08AC0' }
-      : { fixed: '#6B7F94', webster: '#B77D0E', actuated: '#7B4BC0', maxpressure: '#2F5E8C', ea: '#B0307A' };
+      ? { fixed: '#9BB0C2', webster: '#E8B24A', actuated: '#B79BEF', maxpressure: '#7FB0E0' }
+      : { fixed: '#6B7F94', webster: '#B77D0E', actuated: '#7B4BC0', maxpressure: '#2F5E8C' };
   }
   Object.keys(core.LEVELS).forEach(function (k) { const o = document.createElement('option'); o.value = k; o.textContent = core.LEVELS[k].name; if (k === '2x2') o.selected = true; $('benchLevel').appendChild(o); });
   Object.keys(core.SCENARIOS).forEach(function (k) { const o = document.createElement('option'); o.value = k; o.textContent = core.SCENARIOS[k].name; if (k === 'rush') o.selected = true; $('benchScen').appendChild(o); });
@@ -58,7 +58,7 @@
       const c = cell.ctrl[k], tr = document.createElement('tr');
       if (k === best) tr.className = 'best';
       const vals = [controllers.INFO[k].name, c.thr.mean.toFixed(1), '±' + ((c.thr.ci[1] - c.thr.ci[0]) / 2).toFixed(1), c.thr.median.toFixed(1), c.wait.mean.toFixed(1),
-        c.switches.toFixed(0), c.ambDelay ? c.ambDelay.mean.toFixed(0) : '–'];
+        c.switches.toFixed(0)];
       vals.forEach(function (v, i) { const td = document.createElement('td'); td.textContent = v; if (i > 0) td.className = 'num'; tr.appendChild(td); });
       body.appendChild(tr);
     });

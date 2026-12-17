@@ -34,11 +34,9 @@
           <div class="stat key"><span>מכוניות בדקה</span><b id="sThr">—</b></div>
           <div class="stat"><span>המתנה ממוצעת</span><b id="sWait">—</b></div>
           <div class="stat"><span>ממתינות כעת</span><b id="sQ">0</b></div>
-          <div class="stat amb" id="statAmb" hidden><span>עיכוב אמבולנס</span><b id="sAmb">—</b></div>
         </div>
         <div class="canvaswrap" id="wrap">
           <canvas id="cv" role="img" aria-label="מפת צמתים עם מכוניות ורמזורים"></canvas>
-          <div class="ambBanner" id="ambBanner" hidden>אמבולנס בדרך: פנו לו את הציר</div>
           <div class="overlay" id="overlay">
             <div class="big" id="ovTitle">מוכנים?</div>
             <div id="ovStars"></div>
@@ -60,7 +58,6 @@
               <label class="seg"><input type="radio" name="ctrl" value="webster"><span>Webster</span></label>
               <label class="seg"><input type="radio" name="ctrl" value="actuated"><span>Actuated</span></label>
               <label class="seg"><input type="radio" name="ctrl" value="maxpressure"><span>Max-pressure</span></label>
-              <label class="seg"><input type="radio" name="ctrl" value="ea"><span>EA</span></label>
             </div>
             <p class="desc" id="ctrlDesc"></p>
           </fieldset>
@@ -98,7 +95,6 @@
           <h3>מכוניות שיצאו מהרשת לאורך הסיבוב</h3>
           <canvas id="cumChart" class="chart" role="img" aria-label="גרף מצטבר של מכוניות שיצאו מהרשת לאורך הזמן"></canvas>
           <div class="legend" id="legend"></div>
-          <p class="note" id="ambLine" hidden></p>
         </section>
 
         <section class="card" aria-label="הסיבובים שלי">
@@ -120,7 +116,7 @@
   <!-- ================= BENCHMARK ================= -->
   <main id="view-bench" class="view" hidden>
     <section class="card wide">
-      <h2>בנצ׳מרק: חמשת האלגוריתמים על 30 תנועות שונות</h2>
+      <h2>בנצ׳מרק: ארבעת האלגוריתמים על 30 תנועות שונות</h2>
       <p class="note" id="benchMeta"></p>
       <p class="note" id="benchMissing" hidden>קובץ התוצאות <code>results/benchmark.js</code> לא נמצא. להרצה: <code>npm run bench</code>.</p>
       <div id="benchBody">
@@ -131,7 +127,7 @@
         <h3>מכוניות בדקה: ממוצע ורווח סמך 95%</h3>
         <canvas id="benchChart" class="chart tall" role="img" aria-label="עמודות של מכוניות בדקה לכל אלגוריתם"></canvas>
         <div class="tablewrap"><table>
-          <thead><tr><th>אלגוריתם</th><th class="num">ממוצע</th><th class="num">רווח סמך</th><th class="num">חציון</th><th class="num">המתנה ממוצעת (שנ׳)</th><th class="num">החלפות</th><th class="num">עיכוב אמבולנס (שנ׳)</th></tr></thead>
+          <thead><tr><th>אלגוריתם</th><th class="num">ממוצע</th><th class="num">רווח סמך</th><th class="num">חציון</th><th class="num">המתנה ממוצעת (שנ׳)</th><th class="num">החלפות</th></tr></thead>
           <tbody id="benchTable"></tbody>
         </table></div>
         <h3>מבחן Wilcoxon לזוגות (אותן תנועות)</h3>
@@ -139,7 +135,7 @@
           <thead><tr><th>השוואה</th><th class="num">p</th><th>מסקנה (α = 0.05)</th></tr></thead>
           <tbody id="benchTests"></tbody>
         </table></div>
-        <h3>סיכום על כל 16 צירופי עיר ותרחיש</h3>
+        <h3>סיכום על כל 12 צירופי עיר ותרחיש</h3>
         <div class="tablewrap"><table>
           <thead><tr><th>אלגוריתם</th><th class="num">ניצחונות</th><th class="num">דירוג ממוצע (1 = הטוב)</th></tr></thead>
           <tbody id="benchOverall"></tbody>
@@ -160,7 +156,6 @@
         <li>לוחצים על צומת (או על מקש 1–6) כדי להחליף בין צפון–דרום למזרח–מערב. כל החלפה עולה 3 שניות צהוב ו־1.5 שניות אדום לכולם, ולכן החלפות מיותרות עולות במכוניות. אי אפשר להחליף לפני 8 שניות ירוק, והבקשה נשמרת עד אז.</li>
         <li>הניקוד הוא מכוניות שיצאו מהרשת בדקה. מכוניות שמחכות מחוץ לרשת כי הכניסה מלאה לא נספרות.</li>
         <li>כל תרחיש ומספר תנועה קובעים תנועה זהה בדיוק, לשחקן ולכל האלגוריתמים. כך ההשוואה הוגנת, ואפשר לחזור על אותה תנועה ולהשתפר.</li>
-        <li>בתרחיש האמבולנס נכנס רכב חירום בשנייה 35. ארבעת האלגוריתמים הקלאסיים לא מכירים אמבולנסים, ואתם כן: זה המקום שבו שחקן יכול לעקוף אותם. ה־EA קיבל את האמבולנס כתכונה, אבל המשקולות שהתפתחו לה כמעט לא משפיעות (בדקנו: בלעדיהן העיכוב משתנה בפחות משנייה).</li>
       </ul>
 
       <h3>האלגוריתמים להשוואה</h3>
@@ -169,7 +164,6 @@
         <li><b>Webster:</b> מחזור ופיצול ירוק לפי נוסחת Webster מהביקוש הממוצע בכל צומת.</li>
         <li><b>Actuated:</b> חיישן לפני קו העצירה מאריך ירוק כל עוד מגיעות מכוניות, ומחליף כשנוצר רווח והכיוון השני מחכה.</li>
         <li><b>Max-pressure:</b> מגישה מהמחקר על בקרת רמזורים (Varaiya, 2013): בוחר את הכיוון שבו הפער בין המכוניות שמחכות לפני הצומת למכוניות שבקטע שאחריו גדול יותר.</li>
-        <li><b>EA (אלגוריתם אבולוציוני):</b> כלל החלטה עם 7 משקולות (כמה מכוניות מחכות בכל כיוון, הלחץ, כמה זמן הירוק דולק, ואם אמבולנס מגיע). המשקולות נמצאו באלגוריתם גנטי: אוכלוסייה של 24 סטים אקראיים, בכל דור נבחרים הטובים לפי מכוניות בדקה על תנועות אימון (מספרים 101–200), מכלאים ומשנים קצת, ואחרי 40 דורות נשאר הכלל הטוב ביותר. הבנצ׳מרק משתמש במספרי תנועה אחרים (1–30) שה־EA לא ראה. זה אלגוריתם שלנו, בניגוד לארבעת הקלאסיים. הוא לא לומד מהשחקן: הוא נמצא לפני המשחק, בהרצת `experiments/evolve.js`.</li>
       </ul>
 
       <h3>מה המודל לא כולל</h3>
@@ -182,7 +176,6 @@
 </div>
 
 <script src="src/sim/core.js"></script>
-<script src="src/sim/ea-genome.js"></script>
 <script src="src/sim/controllers.js"></script>
 <script src="src/sim/stats.js"></script>
 <script src="src/sim/runner.js"></script>

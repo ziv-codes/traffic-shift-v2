@@ -26,19 +26,18 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const ORDER = controllers.ORDER;
 const levels = Object.keys(core.LEVELS), scens = Object.keys(core.SCENARIOS);
-const csv = ['level,scenario,controller,seed,cars_per_min,avg_wait_s,exited,backlog,switches,ambulance_delay_s'];
+const csv = ['level,scenario,controller,seed,cars_per_min,avg_wait_s,exited,backlog,switches'];
 const cells = {};
 const t0 = Date.now();
 
 for (const level of levels) for (const scen of scens) {
   const per = {};
-  ORDER.forEach((k) => { per[k] = { thr: [], wait: [], sw: [], amb: [] }; });
+  ORDER.forEach((k) => { per[k] = { thr: [], wait: [], sw: [] }; });
   for (let seed = 1; seed <= SEEDS; seed++) {
     for (const k of ORDER) {
       const r = runner.run({ level, scen, ctrl: k, duration: DURATION, seed });
       per[k].thr.push(r.thr); per[k].wait.push(r.wait); per[k].sw.push(r.switches);
-      if (r.ambDelay !== null) per[k].amb.push(r.ambDelay);
-      csv.push([level, scen, k, seed, r.thr.toFixed(2), r.wait.toFixed(2), r.exited, r.backlog, r.switches, r.ambDelay === null ? '' : r.ambDelay.toFixed(1)].join(','));
+      csv.push([level, scen, k, seed, r.thr.toFixed(2), r.wait.toFixed(2), r.exited, r.backlog, r.switches].join(','));
     }
   }
   const cell = { level, scen, ctrl: {}, tests: {} };
@@ -47,8 +46,7 @@ for (const level of levels) for (const scen of scens) {
     cell.ctrl[k] = {
       thr: { mean: stats.mean(v.thr), std: stats.std(v.thr), ci: stats.ci95(v.thr), median: stats.median(v.thr), values: v.thr },
       wait: { mean: stats.mean(v.wait), std: stats.std(v.wait) },
-      switches: stats.mean(v.sw),
-      ambDelay: v.amb.length ? { mean: stats.mean(v.amb), std: stats.std(v.amb) } : null
+      switches: stats.mean(v.sw)
     };
   });
   for (const a of ORDER) for (const b of ORDER) {
@@ -91,17 +89,12 @@ for (const level of levels) {
   lines.push('');
 }
 const cellsN = levels.length * scens.length;
-lines.push('## סיכום על כל 16 התאים', '', '| אלגוריתם | ניצחונות | דירוג ממוצע (1 = הטוב) |', '|---|---|---|');
+lines.push(`## סיכום על כל ${cellsN} התאים`, '', '| אלגוריתם | ניצחונות | דירוג ממוצע (1 = הטוב) |', '|---|---|---|');
 ORDER.slice().sort((a, b) => rankSum[a] - rankSum[b]).forEach((k) => lines.push(`| ${names[k]} | ${wins[k]} | ${(rankSum[k] / cellsN).toFixed(2)} |`));
 lines.push('', '### זמן המתנה ממוצע לרכב (שניות), רשת 2×2', '', '| תרחיש | ' + ORDER.map((k) => names[k]).join(' | ') + ' |', '|---|' + ORDER.map(() => '---').join('|') + '|');
 for (const scen of scens) {
   const c = cells['2x2|' + scen];
   lines.push(`| ${core.SCENARIOS[scen].name} | ${ORDER.map((k) => f1(c.ctrl[k].wait.mean)).join(' | ')} |`);
-}
-lines.push('', '### עיכוב האמבולנס (שניות), תרחיש "אמבולנס בשעת עומס"', '', '| גודל עיר | ' + ORDER.map((k) => names[k]).join(' | ') + ' |', '|---|' + ORDER.map(() => '---').join('|') + '|');
-for (const level of levels) {
-  const c = cells[level + '|emergency'];
-  lines.push(`| ${core.LEVELS[level].name} | ${ORDER.map((k) => (c.ctrl[k].ambDelay ? f1(c.ctrl[k].ambDelay.mean) : '-')).join(' | ')} |`);
 }
 fs.writeFileSync(path.join(OUT, 'summary.md'), lines.join('\n') + '\n');
 console.log(`done: ${levels.length * scens.length * ORDER.length * SEEDS} runs in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

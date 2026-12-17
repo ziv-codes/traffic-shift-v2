@@ -2,7 +2,7 @@
 /**
  * Tunes the parameters of the baseline controllers so that the player is compared against sensible,
  * not strawman, algorithms. Every parametric controller gets the same budget and the same objective:
- * mean throughput (cars per minute) over all 4 levels x 4 scenarios x 10 TRAINING seeds (101-110).
+ * mean throughput (cars per minute) over all 4 levels x 3 scenarios x 10 TRAINING seeds (101-110).
  * The benchmark (experiments/benchmark.js) uses different seeds (1-30), so tuning never sees them.
  *
  *   node experiments/tune.js          # prints the table and writes results/tuning.md
@@ -46,7 +46,7 @@ function score(key, params) {
 }
 
 const lines = ['# כוונון הבקרים להשוואה', '',
-  `מדד: ממוצע מכוניות בדקה על 4 גדלי עיר × 4 תרחישים × ${TRAIN_SEEDS.length} זרעי אימון (${TRAIN_SEEDS[0]}–${TRAIN_SEEDS[TRAIN_SEEDS.length - 1]}), ${DURATION} שניות לכל ריצה.`,
+  `מדד: ממוצע מכוניות בדקה על ${Object.keys(core.LEVELS).length} גדלי עיר × ${Object.keys(core.SCENARIOS).length} תרחישים × ${TRAIN_SEEDS.length} זרעי אימון (${TRAIN_SEEDS[0]}–${TRAIN_SEEDS[TRAIN_SEEDS.length - 1]}), ${DURATION} שניות לכל ריצה.`,
   'זרעי הבנצ׳מרק (1–30) לא משתתפים בכוונון.', ''];
 const best = {};
 for (const key of Object.keys(GRIDS)) {

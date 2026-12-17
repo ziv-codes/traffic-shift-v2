@@ -44,9 +44,7 @@
     allred: 1.5,     // everybody red while the box clears
     minGreen: 8.0,   // a green must last at least this long before it can be switched
     dt: 0.1,
-    detRange: 120,   // how far upstream controllers can "see" cars
-    ambVmax: 18,     // ambulance free speed
-    ambLen: 6
+    detRange: 120    // how far upstream controllers can "see" cars
   });
 
   // ---------- demand scenarios ----------
@@ -55,26 +53,20 @@
     normal: {
       name: 'שעת פעילות רגילה',
       desc: 'עומס בינוני ושווה בכל הכיוונים.',
-      max: 0.2, events: [],
+      max: 0.2,
       rate: function () { return 0.15; }
     },
     rush: {
       name: 'שעת שיא: עומס בציר צפון–דרום',
       desc: 'הציר האנכי עמוס כמעט פי שניים מהציר האופקי.',
-      max: 0.3, events: [],
+      max: 0.3,
       rate: function (l) { return l.axis === 0 ? 0.26 : 0.13; }
     },
     event: {
       name: 'סיום משחק: גל מהמזרח',
       desc: 'בין שנייה 25 לשנייה 75 מגיע גל חזק של מכוניות מהמזרח.',
-      max: 0.45, events: [],
+      max: 0.45,
       rate: function (l, t) { return (l.axis === 1 && l.dir === -1 && t >= 25 && t < 75) ? 0.42 : 0.12; }
-    },
-    emergency: {
-      name: 'אמבולנס בשעת עומס',
-      desc: 'תנועה צפופה, ובשנייה 35 נכנס אמבולנס שחייב לעבור. האלגוריתמים לא מכירים אמבולנסים, ואתם כן.',
-      max: 0.25, events: [{ type: 'ambulance', t: 35 }],
-      rate: function () { return 0.18; }
     }
   };
 
@@ -167,8 +159,7 @@
       n: 0, t: 0, net: net, scen: scen, scenKey: o.scen, seed: o.seed, duration: o.duration,
       exited: 0, totalWait: 0, exits: [], cum: [0], nextId: 1,
       controller: o.controller || null,
-      overlaps: 0, redRuns: 0, switches: 0, log: [], amb: null,
-      events: (scen.events || []).map(function (e) { return { type: e.type, t: e.t, done: false }; })
+      overlaps: 0, redRuns: 0, switches: 0, log: []
     };
     net.lanes.forEach(function (l, i) { l.arr = genArrivals(l, scen, o.duration, o.seed, i); });
     s.arrivalsTotal = net.lanes.reduce(function (a, l) { return a + l.arr.length; }, 0);
@@ -204,28 +195,16 @@
         else if (i.req && i.phase !== 'G') { i.req = false; }
       }
 
-      // scripted events (ambulance)
-      for (const e of s.events) {
-        if (!e.done && s.t >= e.t) {
-          e.done = true;
-          if (e.type === 'ambulance') {
-            const lane = net.lanes[0];
-            lane.pend.unshift({ t: s.t, amb: true });
-            s.amb = { tin: s.t, tout: null, delay: null, freeFlow: lane.len / CFG.ambVmax };
-          }
-        }
-      }
-
       for (const lane of net.lanes) {
         // arrivals and entry
-        while (lane.ai < lane.arr.length && lane.arr[lane.ai] <= s.t) { lane.pend.push({ t: lane.arr[lane.ai], amb: false }); lane.ai++; }
+        while (lane.ai < lane.arr.length && lane.arr[lane.ai] <= s.t) { lane.pend.push({ t: lane.arr[lane.ai] }); lane.ai++; }
         if (lane.pend.length) {
           const last = lane.cars[lane.cars.length - 1];
           if (!last || last.s - last.len > 6) {
             const p = lane.pend.shift();
             lane.cars.push({
-              id: s.nextId++, s: 0, v: (p.amb ? CFG.ambVmax : CFG.vmax) * 0.7, w: s.t - p.t,
-              len: p.amb ? CFG.ambLen : CFG.len, vmax: p.amb ? CFG.ambVmax : CFG.vmax, amb: p.amb
+              id: s.nextId++, s: 0, v: CFG.vmax * 0.7, w: s.t - p.t,
+              len: CFG.len, vmax: CFG.vmax
             });
           }
         }
@@ -272,12 +251,7 @@
         // exits
         while (cars.length && cars[0].s > lane.len) {
           const c = cars.shift();
-          if (c.amb) {
-            s.amb.tout = s.t;
-            s.amb.delay = Math.max(0, (s.t - s.amb.tin) - s.amb.freeFlow);
-          } else {
-            s.exited++; s.totalWait += c.w; s.exits.push(s.t);
-          }
+          s.exited++; s.totalWait += c.w; s.exits.push(s.t);
         }
       }
       if (s.n % 10 === 0) s.cum.push(s.exited);
@@ -305,9 +279,6 @@
         wait: s.exited ? s.totalWait / s.exited : 0,
         backlog: s.backlog() + s.inSystem(),
         switches: s.switches,
-        // if the ambulance has not got through when the round ends, report the delay so far (a lower bound)
-        ambDelay: s.amb ? (s.amb.delay != null ? s.amb.delay : Math.max(0, s.t - s.amb.tin - s.amb.freeFlow)) : null,
-        ambDone: s.amb ? s.amb.delay != null : null,
         cum: s.cum.slice()
       };
     };

@@ -10,16 +10,14 @@
  *  - webster      Fixed-time with splits and cycle from Webster's formula, using the average demand.
  *  - actuated     Vehicle-actuated: extends green while cars keep arriving, gaps out when they stop.
  *  - maxpressure  Max-pressure (Varaiya 2013): serve the direction with the larger "pressure".
- *  - ea           A rule with 7 weights found by an evolutionary algorithm (src/sim/ea.js, experiments/evolve.js).
  *
  * The parameters of fixed / actuated / maxpressure were tuned with `experiments/tune.js` on training
- * seeds (101-110), and the weights of `ea` were evolved on seeds 101-200. Both are disjoint from the
- * benchmark seeds (1-30), so nobody has seen the test traffic.
+ * seeds (101-110), disjoint from the benchmark seeds (1-30), so no controller has seen the test traffic.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./core.js'), require('./ea-genome.js'));
-  else { root.TS = root.TS || {}; root.TS.controllers = factory(root.TS.core, root.TS.eaGenome); }
-})(typeof self !== 'undefined' ? self : this, function (core, eaGenome) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./core.js'));
+  else { root.TS = root.TS || {}; root.TS.controllers = factory(root.TS.core); }
+})(typeof self !== 'undefined' ? self : this, function (core) {
   'use strict';
   const CFG = core.CFG;
 
@@ -28,7 +26,7 @@
   const DEFAULTS = {
     fixed: { green: 8 },
     actuated: { gap: 1, maxGreen: 20, det: 25 },
-    maxpressure: { hyst: 4, maxGreen: 45 }
+    maxpressure: { hyst: 6, maxGreen: 60 }
   };
 
   function makeFixed(p) {
@@ -113,57 +111,14 @@
     };
   }
 
-  // ---- evolved controller (weights come from ea-genome.js; the search itself lives in ea.js) ----
-  // gene k lies in [-1, 1]; EA_SCALE[k] turns it into the real weight so every gene has a similar range
-  const EA_FEATURES = ['bias', 'pressureDiff', 'queueOther', 'queueCurrent', 'greenTime/10', 'ambulanceOther', 'ambulanceCurrent'];
-  const EA_SCALE = [10, 1, 1, 1, 3, 10, 10];
-
-  function ambulanceOn(i, axis) {
-    for (const x of i.inLanes[axis]) {
-      for (const c of x.lane.cars) if (c.amb && c.s <= x.st.s && c.s >= x.st.s - CFG.detRange) return 1;
-    }
-    return 0;
-  }
-
-  function eaFeatures(i) {
-    const a = i.axis, o = 1 - a;
-    const side = function (axis) {
-      let n = 0, out = 0;
-      for (const x of i.inLanes[axis]) {
-        n += core.approach(x.lane, x.st, CFG.detRange).n;
-        out += core.outCount(x.lane, x.st, CFG.detRange);
-      }
-      return { n: n, p: n - out };
-    };
-    const cur = side(a), oth = side(o);
-    return [1, oth.p - cur.p, oth.n, cur.n, i.greenT / 10, ambulanceOn(i, o), ambulanceOn(i, a)];
-  }
-
-  /** genome: array of 7 numbers in [-1, 1] (default: the evolved one) */
-  function makeEA(genome) {
-    genome = genome || eaGenome;
-    const w = genome.map(function (g, k) { return g * EA_SCALE[k]; });
-    return {
-      key: 'ea', name: 'EA', params: { genome: genome },
-      decide: function (s, i) {
-        if (i.phase !== 'G') return false;
-        const f = eaFeatures(i);
-        let score = 0;
-        for (let k = 0; k < w.length; k++) score += w[k] * f[k];
-        return score > 0;
-      }
-    };
-  }
-
-  const MAKERS = { fixed: makeFixed, webster: makeWebster, actuated: makeActuated, maxpressure: makeMaxPressure, ea: makeEA };
-  const ORDER = ['fixed', 'webster', 'actuated', 'maxpressure', 'ea'];
+  const MAKERS = { fixed: makeFixed, webster: makeWebster, actuated: makeActuated, maxpressure: makeMaxPressure };
+  const ORDER = ['fixed', 'webster', 'actuated', 'maxpressure'];
 
   // text shown in the UI
   const INFO = {
     fixed: { name: 'Fixed-time', desc: 'מחזור קבוע: אותו זמן ירוק לכל כיוון, בלי קשר לתנועה.' },
     webster: { name: 'Webster', desc: 'מחזור קבוע שמחושב לפי נוסחת Webster מהביקוש הממוצע בכל צומת.' },
     actuated: { name: 'Actuated', desc: 'חיישנים: נשאר ירוק כל עוד מגיעות מכוניות, ועובר כשנוצר רווח והכיוון השני מחכה.' },
-    ea: { name: 'EA', desc: 'כלל עם 7 משקולות שנמצא באלגוריתם אבולוציוני: שוקל כמה מכוניות מחכות בכל כיוון, הלחץ, זמן הירוק ואמבולנס, ומחליף כשהסכום עובר סף.' },
     maxpressure: { name: 'Max-pressure', desc: 'בוחר את הכיוון עם הלחץ הגבוה: מכוניות שמחכות לפני הצומת פחות מכוניות בקטע שאחריו.' }
   };
 
@@ -172,5 +127,5 @@
     return MAKERS[key](params);
   }
 
-  return { DEFAULTS: DEFAULTS, ORDER: ORDER, INFO: INFO, make: make, makers: MAKERS, EA_FEATURES: EA_FEATURES, EA_SCALE: EA_SCALE };
+  return { DEFAULTS: DEFAULTS, ORDER: ORDER, INFO: INFO, make: make, makers: MAKERS };
 });

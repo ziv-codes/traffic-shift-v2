@@ -43,8 +43,7 @@ test('conservation: arrivals = exited + still on the road + still waiting to ent
     // arrivals that have already happened by the end
     let happened = 0;
     for (const l of s.net.lanes) happened += l.ai;
-    const ambOnRoad = s.net.lanes.reduce((a, l) => a + l.cars.filter((c) => c.amb).length + l.pend.filter((p) => p.amb).length, 0);
-    const inSystem = s.inSystem() + s.backlog() - ambOnRoad;
+    const inSystem = s.inSystem() + s.backlog();
     assert.equal(s.exited + inSystem, happened, `${level}/${scen}`);
   }
 });
@@ -91,13 +90,6 @@ test('human switches are logged with the queue state', () => {
   s.requestSwitch(s.net.inters[0], 'human');
   assert.equal(s.log.length, 1);
   assert.deepEqual(Object.keys(s.log[0]).sort(), ['from', 'greenT', 'i', 'queues', 't']);
-});
-
-test('emergency scenario: the ambulance gets through and its delay is measured', () => {
-  for (const level of LEVELS) for (const k of controllers.ORDER) {
-    const r = runner.run({ level, scen: 'emergency', ctrl: k, duration: 120, seed: 3 });
-    assert.ok(r.ambDelay !== null && r.ambDelay >= 0, `${level}/${k}`);
-  }
 });
 
 test('throughput never exceeds what arrived', () => {
