@@ -39,7 +39,6 @@
   $('benchLevel').addEventListener('change', renderBench);
   $('benchScen').addEventListener('change', renderBench);
 
-  function fmtP(p) { return p < 0.001 ? '< 0.001' : p.toFixed(3); }
   function renderBench() {
     const B = window.TS_BENCH;
     $('benchMissing').hidden = !!B;
@@ -50,28 +49,17 @@
     const cell = B.cells[level + '|' + scen], pal = palette();
     charts.barChart($('benchChart'), ORDER.map(function (k) {
       const t = cell.ctrl[k].thr;
-      return { label: controllers.INFO[k].name, value: t.mean, lo: t.ci[0], hi: t.ci[1], color: pal[k] };
+      return { label: controllers.INFO[k].name, value: t.mean, color: pal[k] };
     }));
     const body = $('benchTable'); body.innerHTML = '';
     const best = ORDER.slice().sort(function (a, b) { return cell.ctrl[b].thr.mean - cell.ctrl[a].thr.mean; })[0];
     ORDER.forEach(function (k) {
       const c = cell.ctrl[k], tr = document.createElement('tr');
       if (k === best) tr.className = 'best';
-      const vals = [controllers.INFO[k].name, c.thr.mean.toFixed(1), '±' + ((c.thr.ci[1] - c.thr.ci[0]) / 2).toFixed(1), c.thr.median.toFixed(1), c.wait.mean.toFixed(1),
+      const vals = [controllers.INFO[k].name, c.thr.mean.toFixed(1), c.thr.median.toFixed(1), c.wait.mean.toFixed(1),
         c.switches.toFixed(0)];
       vals.forEach(function (v, i) { const td = document.createElement('td'); td.textContent = v; if (i > 0) td.className = 'num'; tr.appendChild(td); });
       body.appendChild(tr);
-    });
-    const tb = $('benchTests'); tb.innerHTML = '';
-    Object.keys(cell.tests).forEach(function (key) {
-      const parts = key.split('|'), t = cell.tests[key];
-      const winner = t.aBetter ? parts[0] : parts[1], loser = t.aBetter ? parts[1] : parts[0];
-      const tr = document.createElement('tr');
-      [{ html: '<bdi>' + controllers.INFO[winner].name + '</bdi> טוב יותר מ־<bdi>' + controllers.INFO[loser].name + '</bdi>' }, fmtP(t.p), t.p < 0.05 ? 'מובהק' : 'לא מובהק'].forEach(function (v, i) {
-        const td = document.createElement('td'); if (v.html) td.innerHTML = v.html; else td.textContent = v;
-        if (i === 1) td.className = 'num'; if (i === 2 && t.p < 0.05) td.className = 'sig'; tr.appendChild(td);
-      });
-      tb.appendChild(tr);
     });
     // overall table across all cells
     const wins = {}, rank = {}; ORDER.forEach(function (k) { wins[k] = 0; rank[k] = 0; });
