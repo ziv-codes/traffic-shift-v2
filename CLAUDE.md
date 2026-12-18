@@ -34,6 +34,7 @@ Mean over the 12 level × scenario cells, cars/min: **Max-pressure 44.3**, Actua
 3. **Fair baselines:** fixed/actuated/maxpressure are tuned on seeds 101–110, disjoint from the benchmark seeds 1–30, so they are not strawmen. Webster is a formula and has nothing to tune.
 4. **No EA and no ambulance (2026-12-18).** An evolutionary controller and an ambulance scenario were built and then removed by the team; the project compares the player with the four classical controllers only. Do not bring them back unless asked.
 5. **UI wording:** the Hebrew word "זרע" for *seed* confused users. The seed input is labelled **"SEED תנועה"** (with the range 1–999; changed by Ziv on 2026-12-18); other UI text still says "מספר תנועה". The README defines "זרע (seed)" once. Scenario `event` is shown as **"גל מהמזרח"**.
+7. **Benchmark tab is simple (Ziv, 2026-12-18):** it shows cars/min per algorithm (bars without error bars, a table without a CI column) and the 12-cell summary. Confidence intervals and Wilcoxon tests are not shown in the game, but stay in `results/summary.md` and the README. The About page explains each algorithm and how it works in practice (texts approved by Ziv).
 6. **Repo:** the project moved to `ziv-codes/traffic-shift-v2` on 2026-12-18 (see "Working with git"). The repo should be public so the lecturer can open it.
 
 ## Honest limits — keep these in the report, do not overclaim
