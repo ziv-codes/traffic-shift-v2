@@ -108,3 +108,8 @@ test('a smarter controller beats a blind one when one axis is overloaded', () =>
   }
   assert.ok(mp > fx, `maxpressure ${mp / 5} vs fixed ${fx / 5}`);
 });
+
+test('validation: saturation flow of a green lane is close to the Highway Capacity Manual value (1,900 veh/h)', () => {
+  const r = require('../experiments/validate.js').saturationFlow(1, 600, 120);
+  assert.ok(r.perLaneHour > 1700 && r.perLaneHour < 2000, `got ${r.perLaneHour.toFixed(0)} veh/h`);
+});

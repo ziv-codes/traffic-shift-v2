@@ -19,8 +19,8 @@ Team: Natalie Bramly and Ziv (Ziv's surname is still missing from the README tea
 - **EA** (`src/sim/ea.js` search, `src/sim/ea-genome.js` installed weights): a rule with 5 weights, `score = w0 + w1·Δpressure + w2·cars(other) + w3·cars(current) + w4·green/10`, switch if score > 0. Found by a genetic algorithm (pop 24, 40 generations, tournament 3, BLX-0.3 crossover, Gaussian mutation p=0.3 with shrinking sigma, 2 elites; 6 fresh training seeds per generation from 101–200 on all 12 cells; fitness = mean cars/min). Final genome picked on validation seeds 201–230. Re-added by Ziv on 2026-12-28, without ambulance features.
 - **Ambulance / emergency scenario:** removed on 2026-12-18 and still out (last version in commit `ac2519c`).
 - **Game UI** (`index.html`, `styles.css`, `src/ui/*`): Hebrew RTL, tabs play / benchmark / about, light and dark, mobile. Human rounds are logged (every click with queue state) in `localStorage` key `traffic-shift-rounds-v1` and exportable as JSON. URL params: `?demo=round` (scripted player, **not a human**), `?tab=`, `?level=`, `?scen=`, `?seed=`, `?ctrl=`, `?warm=`.
-- **Experiments** (`experiments/`): `tune.js` (grid-tunes fixed/actuated/maxpressure on seeds 101–110), `benchmark.js` (30 seeds × 4 levels × 3 scenarios × 5 controllers = 1,800 runs → `results/`), `evolve.js` (trains and tests the EA), `analyze-human.js` (Wilcoxon of exported human rounds vs algorithms).
-- **Tests:** 20 pass (`npm test`, which runs `node --test tests/*.test.js`; do **not** use `node --test tests/` — it fails on Node 26).
+- **Experiments** (`experiments/`): `validate.js` (saturation flow), `tune.js` (grid-tunes fixed/actuated/maxpressure on seeds 101–110), `benchmark.js` (30 seeds × 4 levels × 3 scenarios × 5 controllers = 1,800 runs → `results/`), `evolve.js` (trains and tests the EA), `analyze-human.js` (Wilcoxon of exported human rounds vs algorithms).
+- **Tests:** 21 pass, also on GitHub Actions (`.github/workflows/test.yml`: `npm test`, and checks that `dist/` is rebuilt) (`npm test`, which runs `node --test tests/*.test.js`; do **not** use `node --test tests/` — it fails on Node 26).
 - **Single-file build:** `npm run build` → `dist/traffic-shift.html` (about 118 KB, works from `file://`, no server).
 - **Docs:** README sections 1–5 are complete and match the numbers below; screenshots in `docs/screenshots/`, `docs/demo.gif`, `docs/demo.mp4`.
 
@@ -45,7 +45,7 @@ Mean over the 12 level × scenario cells, cars/min: **EA 45.4**, Max-pressure 44
 - **Fairness vs the baselines:** the EA has 5 parameters, the classical ones 2–3, and it had a larger search (~70k simulation runs). The conclusion must stay careful: automatic search beats hand-tuning *inside this simulator*.
 - **Wins are inside the model**, not on real roads. No turns, pedestrians, lane changes or green waves. Rounds are 2 minutes starting from an empty road.
 - The EA is a strong opponent, so most human players will probably not beat it. That is a result, not a bug.
-- The citations Webster (1958, Road Research Technical Paper 39) and Varaiya (2013, Transportation Research Part C 36) were written from memory. Webster's report number is confirmed; check Varaiya's volume before submission.
+- The citations Webster (1958, Road Research Technical Paper 39) and Varaiya (2013, Transportation Research Part C 36) were written from memory. Webster's report number is confirmed. Varaiya 2013 in Transportation Research Part C is confirmed by later papers; the volume (36) could not be confirmed online — check it before submission.
 
 ## Open decisions (options discussed, with rough effort)
 
@@ -54,16 +54,17 @@ Mean over the 12 level × scenario cells, cars/min: **EA 45.4**, Max-pressure 44
 | C | EA that learns from the player's clicks, or neuroevolution (small neural net trained by the same GA) | 2–3 days | Optional |
 | B | Shared control: human and an algorithm split intersections during play; conditions human / algorithm / both | 1 day | Optional |
 | D | **User study**: 15–20 people play 5–10 traffic numbers, export JSON, run `analyze-human.js` | 1–2 days (mostly recruiting) | Needed in practice — the main open question is unanswered without it |
-| E | Simulator validation: saturation flow, sensitivity to parameters | 0.5 day | Cheap, recommended |
+| E | Simulator validation: saturation flow | 0.5 day | **Done** (2026-12-29): 1,859 veh/h/lane, headway 1.94 s, vs HCM ideal 1,900 (`npm run validate`, `results/validation.md`, test in `sim.test.js`) |
 | G | Model extensions (turns, multi-lane, green wave) | 2–4 days | Not recommended, high risk |
-| H | Polish: CI for tests, PDF report, Ziv's surname, verify citations (screenshots re-shot with the EA on 2026-12-28; the GIF/MP4 show only Max-pressure on the map and were kept) | 0.5–1 day | Recommended |
+| H | Polish (CI done 2026-12-29): PDF report, Ziv's surname, verify citations (screenshots re-shot with the EA on 2026-12-28; the GIF/MP4 show only Max-pressure on the map and were kept) | 0.5–1 day | Recommended |
 
 Still to agree with Ziv: who recruits players and by when, and who writes which report section.
 
 ## Commands
 
 ```bash
-npm test                         # 20 tests
+npm test                         # 21 tests
+npm run validate                 # saturation-flow check, writes results/validation.md
 npm run bench                    # benchmark, writes results/
 npm run tune                     # tune classical controllers (results/tuning.md)
 npm run evolve                   # train + test the EA (~4 min), writes results/ea.md/.json

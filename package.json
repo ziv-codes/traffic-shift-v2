@@ -11,6 +11,7 @@
     "analyze": "node experiments/analyze-human.js",
     "build": "node scripts/build-single-file.js",
     "serve": "python3 -m http.server 8080",
-    "evolve": "node experiments/evolve.js"
+    "evolve": "node experiments/evolve.js",
+    "validate": "node experiments/validate.js"
   }
 }
