@@ -43,7 +43,8 @@
         fixed: d ? '#9BB0C2' : '#6B7F94',
         webster: d ? '#E8B24A' : '#B77D0E',
         actuated: d ? '#B79BEF' : '#7B4BC0',
-        maxpressure: d ? '#7FB0E0' : '#2F5E8C'
+        maxpressure: d ? '#7FB0E0' : '#2F5E8C',
+        ea: d ? '#F08AC0' : '#B0307A'
       };
     }
     const roundKey = function () { return [cfg.level, cfg.scen, cfg.seed, cfg.dur].join('|'); };
@@ -293,7 +294,7 @@
         const better = ORDER.filter(function (k) { return A[k].thr > best.thr; }).sort(function (a, b) { return A[a].thr - A[b].thr; });
         const stars = runner.stars(best.thr, A);
         $('starsRow').innerHTML = starsHtml(stars);
-        if (!better.length) v.textContent = 'ניצחתם את כל ארבעת האלגוריתמים בתנועה הזו.';
+        if (!better.length) v.textContent = 'ניצחתם את כל חמשת האלגוריתמים בתנועה הזו.';
         else {
           const next = better[0];
           v.innerHTML = 'מקום ' + (better.length + 1) + ' מתוך ' + (ORDER.length + 1) + '. כדי לעקוף את <bdi>' + controllers.INFO[next].name + '</bdi> חסרות ' + (A[next].thr - best.thr).toFixed(1) + ' מכוניות בדקה.';

@@ -10,6 +10,7 @@
     "tune": "node experiments/tune.js",
     "analyze": "node experiments/analyze-human.js",
     "build": "node scripts/build-single-file.js",
-    "serve": "python3 -m http.server 8080"
+    "serve": "python3 -m http.server 8080",
+    "evolve": "node experiments/evolve.js"
   }
 }

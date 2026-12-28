@@ -31,8 +31,8 @@
     const n = m ? parseInt(m[1], 16) : 0xffffff;
     const dark = ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 < 110;
     return dark
-      ? { fixed: '#9BB0C2', webster: '#E8B24A', actuated: '#B79BEF', maxpressure: '#7FB0E0' }
-      : { fixed: '#6B7F94', webster: '#B77D0E', actuated: '#7B4BC0', maxpressure: '#2F5E8C' };
+      ? { fixed: '#9BB0C2', webster: '#E8B24A', actuated: '#B79BEF', maxpressure: '#7FB0E0', ea: '#F08AC0' }
+      : { fixed: '#6B7F94', webster: '#B77D0E', actuated: '#7B4BC0', maxpressure: '#2F5E8C', ea: '#B0307A' };
   }
   Object.keys(core.LEVELS).forEach(function (k) { const o = document.createElement('option'); o.value = k; o.textContent = core.LEVELS[k].name; if (k === '2x2') o.selected = true; $('benchLevel').appendChild(o); });
   Object.keys(core.SCENARIOS).forEach(function (k) { const o = document.createElement('option'); o.value = k; o.textContent = core.SCENARIOS[k].name; if (k === 'rush') o.selected = true; $('benchScen').appendChild(o); });
