@@ -36,12 +36,13 @@
 
   /**
    * Genetic algorithm. opts: { pop, gens, seedsPerGen, seedPool: [..], cells: [{level, scen}], duration,
-   * elite, tournament, sigma0, seed, onGen(info) }.
+   * elite, tournament, sigma0, mutProb, randomSearch, seed, onGen(info) }.
+   * randomSearch: true replaces breeding by fresh random genomes each generation (a baseline with the same budget).
    * Every generation all genomes are scored on the SAME freshly drawn training seeds (a fair, noisy
    * comparison, and the genome cannot memorise one fixed traffic pattern); elites are re-scored too.
    */
   function evolve(opts) {
-    const o = Object.assign({ pop: 24, gens: 40, seedsPerGen: 6, duration: 120, elite: 2, tournament: 3, sigma0: 0.3, seed: 7 }, opts);
+    const o = Object.assign({ pop: 24, gens: 40, seedsPerGen: 6, duration: 120, elite: 2, tournament: 3, sigma0: 0.3, mutProb: 0.3, randomSearch: false, seed: 7 }, opts);
     const rnd = core.mulberry32(o.seed);
     const gauss = function () { return Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()); };
     const clamp = function (v) { return Math.max(-1, Math.min(1, v)); };
@@ -68,12 +69,13 @@
         return b.g;
       };
       while (next.length < o.pop) {
+        if (o.randomSearch) { next.push(Array.from({ length: N }, function () { return rnd() * 2 - 1; })); continue; }
         const a = pick(), b = pick();
-        // blend crossover (BLX-0.3) then Gaussian mutation of each gene with probability 0.3
+        // blend crossover (BLX-0.3) then Gaussian mutation of each gene with probability mutProb (0.3 by default)
         const child = a.map(function (x, k) {
           const lo = Math.min(x, b[k]), hi = Math.max(x, b[k]), d = hi - lo;
           let v = lo - 0.3 * d + rnd() * d * 1.6;
-          if (rnd() < 0.3) v += sigma * gauss();
+          if (rnd() < o.mutProb) v += sigma * gauss();
           return clamp(v);
         });
         next.push(child);
